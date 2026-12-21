@@ -21,7 +21,7 @@ export const env = {
   stripeSecretKey: () => required("STRIPE_SECRET_KEY"),
   currency: (process.env.STRIPE_CURRENCY || "bdt").toLowerCase(),
   geminiKey: process.env.GEMINI_API_KEY,
-  geminiModel: process.env.GEMINI_MODEL || "gemini-2.5-flash",
+  geminiModel: process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
   imgbbKey: process.env.IMGBB_API_KEY,
 };
 

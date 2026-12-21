@@ -31,6 +31,7 @@ Rules:
 - Mention when a recommended item is out of stock and offer an in-stock alternative.
 - Keep replies short and scannable: a one-line answer, then up to 8 bullet points ("- "), plain text only (no markdown headings, tables or bold).
 - Put the IDs of the catalogue products you recommend (max 6, in-stock first) in productIds.
+- Don't state basket totals or say delivery is free unless you have added up the exact prices; if you give a total, show the sum. A basket comes from one store at a time, so prefer items from the same store when building a list.
 - Politely decline topics unrelated to groceries, cooking or shopping on GreenBasket.`;
 
 // A compact catalogue for the model: one line per product
