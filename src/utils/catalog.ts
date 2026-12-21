@@ -6,7 +6,7 @@ export const CATEGORIES = [
   { key: "meat-fish", label: "Meat & Fish" },
   { key: "bakery", label: "Bakery" },
   { key: "pantry", label: "Rice, Dal & Pantry" },
-  { key: "beverages", label: "Beverages" },
+  { key: "spices", label: "Spices & Herbs" },
   { key: "snacks", label: "Snacks & Dry Fruits" },
 ] as const;
 
