@@ -22,6 +22,7 @@ export const env = {
   currency: (process.env.STRIPE_CURRENCY || "bdt").toLowerCase(),
   geminiKey: process.env.GEMINI_API_KEY,
   geminiModel: process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
+  geminiFallbackModel: process.env.GEMINI_FALLBACK_MODEL || "gemini-3.1-flash-lite",
   imgbbKey: process.env.IMGBB_API_KEY,
 };
 

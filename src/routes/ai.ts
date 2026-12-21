@@ -72,13 +72,13 @@ router.post("/chat", optionalJWT, limiter, async (req, res) => {
   client ??= new GoogleGenAI({ apiKey: env.geminiKey });
 
   const who = req.user ? `The customer's name is ${req.user.name.split(" ")[0]}.` : "The visitor is not logged in.";
-  let text = "";
-  try {
-    const result = await client.models.generateContent({
-      model: env.geminiModel,
+  const systemInstruction = `${SYSTEM_PROMPT}\n\n${who}\n\nCATALOGUE (id | name | unit | price | category | stock | store):\n${await catalogue()}`;
+  const ask = (model: string) =>
+    client!.models.generateContent({
+      model,
       contents: messages.map((m) => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] })),
       config: {
-        systemInstruction: `${SYSTEM_PROMPT}\n\n${who}\n\nCATALOGUE (id | name | unit | price | category | stock | store):\n${await catalogue()}`,
+        systemInstruction,
         temperature: 0.5,
         maxOutputTokens: 1200,
         responseMimeType: "application/json",
@@ -90,16 +90,29 @@ router.post("/chat", optionalJWT, limiter, async (req, res) => {
           },
           required: ["reply", "productIds"],
         },
-        ...(env.geminiModel.includes("2.5") ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
+        ...(model.includes("2.5") ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
       },
     });
-    text = result.text ?? "";
-  } catch (err) {
-    const status = (err as { status?: number }).status;
-    console.error("Gemini error", status, (err as Error).message);
-    if (status === 429) throw new HttpError(429, "Basil is getting a lot of questions right now (usage limit reached). Please try again in a minute.");
-    if (status === 400 || status === 403) throw new HttpError(503, "The AI assistant is temporarily unavailable.");
-    throw new HttpError(502, "Basil couldn't answer just now. Please try again.");
+
+  // Gemini sometimes answers 503 "high demand": try again, then use the fallback model
+  const models = [env.geminiModel, env.geminiModel, env.geminiFallbackModel].filter(Boolean);
+  let text = "";
+  for (let attempt = 0; attempt < models.length; attempt++) {
+    try {
+      text = (await ask(models[attempt])).text ?? "";
+      break;
+    } catch (err) {
+      const status = (err as { status?: number }).status;
+      console.error("Gemini error", models[attempt], status, (err as Error).message);
+      const busy = status === 503 || status === 500 || status === 504;
+      if (busy && attempt < models.length - 1) {
+        await new Promise((r) => setTimeout(r, 600));
+        continue;
+      }
+      if (status === 429) throw new HttpError(429, "Basil is getting a lot of questions right now (usage limit reached). Please try again in a minute.");
+      if (status === 400 || status === 403) throw new HttpError(503, "The AI assistant is temporarily unavailable.");
+      throw new HttpError(502, "Basil couldn't answer just now. Please try again.");
+    }
   }
 
   let parsed: { reply?: string; productIds?: string[] } = {};
