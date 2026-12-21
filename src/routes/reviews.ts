@@ -15,6 +15,16 @@ router.get("/mine", async (req, res) => {
   res.json(reviews.map((r) => ({ productId: String(r.productId), rating: r.rating })));
 });
 
+// Whether this customer may review a product (received it, not reviewed yet)
+router.get("/eligible/:productId", async (req, res) => {
+  const productId = requireObjectId(req.params.productId, "product ID");
+  const [delivered, reviewed] = await Promise.all([
+    Order.exists({ customerId: req.user!.id, status: "delivered", "items.productId": productId }),
+    Review.exists({ productId, customerId: req.user!.id }),
+  ]);
+  res.json({ canReview: !!delivered && !reviewed, delivered: !!delivered, reviewed: !!reviewed });
+});
+
 // Only customers who received the product in a delivered order may review it, once
 router.post("/", async (req, res) => {
   const productId = requireObjectId(req.body?.productId, "product ID");
