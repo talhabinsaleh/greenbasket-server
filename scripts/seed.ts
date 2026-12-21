@@ -117,7 +117,7 @@ async function main() {
       price: p.price,
       discountPrice: p.discountPrice ?? 0,
       stock: p.stock,
-      image: `/products/${p.img}.webp`,
+      image: `/shelf/${p.img}.webp`,
       storeId: storeIds[p.store],
       managerId: managerOf[p.store],
       createdAt: new Date(Date.now() - (PRODUCTS.length - i) * 3600000 * 9),

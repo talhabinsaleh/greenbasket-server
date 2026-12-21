@@ -53,7 +53,8 @@ router.patch("/store", async (req, res) => {
 // ----- Products ------------------------------------------------------------------------------
 function readProduct(body: Record<string, unknown>) {
   const image = cleanText(body.image, 500);
-  if (!/^https?:\/\/\S+$/i.test(image)) throw new HttpError(400, "Please upload a product image.");
+  // Uploaded images are full URLs; the catalogue's own photos live under /shelf on the website
+  if (!/^https?:\/\/\S+$/i.test(image) && !/^\/shelf\/[\w-]+\.webp$/.test(image)) throw new HttpError(400, "Please upload a product image.");
   const category = String(body.category ?? "");
   if (!CATEGORY_KEYS.includes(category)) throw new HttpError(400, "Please choose a grocery category.");
   const price = Number(body.price);

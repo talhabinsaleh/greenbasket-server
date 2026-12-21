@@ -1,4 +1,4 @@
-// Demo catalogue for GreenBasket. Images are served by the website from /products/<file>.webp
+// Demo catalogue for GreenBasket. Images are served by the website from /shelf/<file>.webp
 // (transparent cut-outs from TheMealDB's free ingredient images, converted to WebP).
 
 export const STORES = [
